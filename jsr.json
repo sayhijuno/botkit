@@ -1,0 +1,9 @@
+{
+  "name": "@hijuno/botkit",
+  "version": "1.0.1",
+  "description": "Minimal Discord slash command framework. Filesystem-based command loading, routing, and registration.",
+  "exports": "./src/main.ts",
+  "publish": {
+    "exclude": ["src/test/"]
+  }
+}

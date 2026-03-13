@@ -1,0 +1,46 @@
+{
+  "name": "@hijuno/botkit",
+  "version": "1.0.1",
+  "description": "Minimal Discord slash command framework. Filesystem-based command loading, routing, and registration.",
+  "type": "module",
+  "main": "./dist/main.js",
+  "module": "./dist/main.js",
+  "types": "./dist/main.d.ts",
+  "files": [
+    "dist",
+    "!dist/tsconfig.tsbuildinfo"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/main.d.ts",
+      "import": "./dist/main.js",
+      "default": "./dist/main.js"
+    }
+  },
+  "scripts": {
+    "build": "pkgroll",
+    "prepare": "lefthook install",
+    "test": "vitest run",
+    "lint": "biome check .",
+    "format": "biome check --write ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sayhijuno/botkit.git"
+  },
+  "author": "Dj Isaac <contact@dejaydev.com>",
+  "license": "MIT",
+  "dependencies": {
+    "discord-api-types": "^0.38.42",
+    "discord.js": "^14.25.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.7",
+    "@types/node": "^25.5.0",
+    "lefthook": "^2.1.4",
+    "pkgroll": "^2.27.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.0"
+  },
+  "packageManager": "pnpm@10.32.1+sha512.a706938f0e89ac1456b6563eab4edf1d1faf3368d1191fc5c59790e96dc918e4456ab2e67d613de1043d2e8c81f87303e6b40d4ffeca9df15ef1ad567348f2be"
+}

@@ -1,0 +1,9 @@
+pre-commit:
+  commands:
+    jsr-to-pkg:
+      glob: "jsr.json"
+      run: jq --argjson v "$(jq '.version' jsr.json)" '.version = $v' package.json > package.json.tmp && mv package.json.tmp package.json && git add package.json
+
+    pkg-to-jsr:
+      glob: "package.json"
+      run: jq --argjson v "$(jq '.version' package.json)" '.version = $v' jsr.json > jsr.json.tmp && mv jsr.json.tmp jsr.json && git add jsr.json
