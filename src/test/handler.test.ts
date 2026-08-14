@@ -1,4 +1,4 @@
-import { InteractionType, MessageFlags } from "discord.js"
+import { InteractionType, MessageFlags } from "discord-api-types/v10"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { createInteractionHandler } from "../handler"
 import type { Command } from "../types"
@@ -11,12 +11,46 @@ function fakeInteraction(overrides: { commandName?: string; group?: string | nul
     replied,
     deferred,
     isChatInputCommand: () => true,
+    isUserContextMenuCommand: () => false,
+    isMessageContextMenuCommand: () => false,
+    isAutocomplete: () => false,
     options: {
       getSubcommandGroup: () => group,
       getSubcommand: () => sub
     },
     reply: vi.fn().mockResolvedValue(undefined),
     followUp: vi.fn().mockResolvedValue(undefined)
+  }
+}
+
+function fakeContextInteraction(kind: "user" | "message", commandName: string) {
+  return {
+    commandName,
+    replied: false,
+    deferred: false,
+    isChatInputCommand: () => false,
+    isUserContextMenuCommand: () => kind === "user",
+    isMessageContextMenuCommand: () => kind === "message",
+    isAutocomplete: () => false,
+    reply: vi.fn().mockResolvedValue(undefined),
+    followUp: vi.fn().mockResolvedValue(undefined)
+  }
+}
+
+function fakeAutocomplete(overrides: { commandName?: string; group?: string | null; sub?: string | null; responded?: boolean } = {}) {
+  const { commandName = "ping", group = null, sub = null, responded = false } = overrides
+  return {
+    commandName,
+    responded,
+    isChatInputCommand: () => false,
+    isUserContextMenuCommand: () => false,
+    isMessageContextMenuCommand: () => false,
+    isAutocomplete: () => true,
+    options: {
+      getSubcommandGroup: () => group,
+      getSubcommand: () => sub
+    },
+    respond: vi.fn().mockResolvedValue(undefined)
   }
 }
 
@@ -127,5 +161,44 @@ describe("createInteractionHandler", () => {
     await createInteractionHandler(commands, fakeClient)(interaction as any)
 
     expect(cmd.execute).not.toHaveBeenCalled()
+  })
+
+  it("routes a user context menu command by its user: key", async () => {
+    const cmd = fakeCommand()
+    commands.set("user:report", cmd)
+    const interaction = fakeContextInteraction("user", "report")
+
+    await createInteractionHandler(commands, fakeClient)(interaction as any)
+
+    expect(cmd.execute).toHaveBeenCalledWith(interaction, fakeClient)
+  })
+
+  it("routes a message context menu command by its message: key", async () => {
+    const cmd = fakeCommand()
+    commands.set("message:translate", cmd)
+    const interaction = fakeContextInteraction("message", "translate")
+
+    await createInteractionHandler(commands, fakeClient)(interaction as any)
+
+    expect(cmd.execute).toHaveBeenCalledWith(interaction, fakeClient)
+  })
+
+  it("routes autocomplete to the command's autocomplete handler", async () => {
+    const autocomplete = vi.fn().mockResolvedValue(undefined)
+    commands.set("ping", { ...fakeCommand(), autocomplete })
+    const interaction = fakeAutocomplete()
+
+    await createInteractionHandler(commands, fakeClient)(interaction as any)
+
+    expect(autocomplete).toHaveBeenCalledWith(interaction, fakeClient)
+  })
+
+  it("responds with empty choices when a command has no autocomplete handler", async () => {
+    commands.set("ping", fakeCommand())
+    const interaction = fakeAutocomplete()
+
+    await createInteractionHandler(commands, fakeClient)(interaction as any)
+
+    expect(interaction.respond).toHaveBeenCalledWith([])
   })
 })

@@ -1,6 +1,7 @@
 import { Client, type ClientOptions } from "discord.js"
 import { createInteractionHandler } from "./handler"
-import type { CommandMapEntry, Logger } from "./types"
+import { registerEvents } from "./loader"
+import type { CommandMapEntry, EventMapEntry, Logger } from "./types"
 
 /** Options used by {@link FrameworkClient}. */
 export interface FrameworkClientOptions {
@@ -11,6 +12,8 @@ export interface FrameworkClientOptions {
   errorMessage?: string
   /** Command map to register on construction. Can also be set later via {@link FrameworkClient.setCommandMap}. */
   commands?: Map<string, CommandMapEntry>
+  /** Event map to register on construction. Can also be set later via {@link FrameworkClient.setEventMap}. */
+  events?: Map<string, EventMapEntry>
 }
 
 /** discord.js Client with built in routing. */
@@ -23,9 +26,14 @@ export class FrameworkClient extends Client<true> {
     this.logger = options.logger
     this.errorMessage = options.errorMessage
     if (options.commands) this.setCommandMap(options.commands)
+    if (options.events) this.setEventMap(options.events)
   }
 
   setCommandMap(map: Map<string, CommandMapEntry>): void {
     this.on("interactionCreate", createInteractionHandler(map, this, { logger: this.logger, errorMessage: this.errorMessage }))
+  }
+
+  setEventMap(map: Map<string, EventMapEntry>): void {
+    registerEvents(this, map, this.logger)
   }
 }
